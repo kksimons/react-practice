@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>React interview lab • Practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#152e35;font:17px/1.55 system-ui}main{max-width:1060px;margin:auto;padding:30px 4%}small,b{color:#086854}small{font-weight:bold;letter-spacing:2px}h1,h2{line-height:1.14;letter-spacing:-.04em;margin:15px 0}h1{font-size:clamp(34px,5vw,54px)}button,select{font:600 15px system-ui;border:1px solid #b9cbc6;background:white;color:#163839;border-radius:9px;padding:11px;cursor:pointer;max-width:100%}button:hover,button.on{background:#12574c;color:white}nav,footer{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}article{background:white;padding:clamp(16px,4vw,36px);border:1px solid #d2ded9;border-radius:18px}textarea,pre{display:block;width:100%;padding:18px;overflow:auto;background:#102933;color:#e7f2ec;font:15px/1.55 Menlo,monospace;border-radius:10px;tab-size:2}textarea{height:365px;white-space:pre}summary{cursor:pointer;font-weight:bold;color:#056453}details{padding:16px;background:#ecf6f1;margin-top:18px;border-radius:10px}iframe{width:100%;height:220px;border:1px solid #bccfc7;border-radius:9px}a{color:#15665c}aside{font-size:15px}label{cursor:pointer}progress{accent-color:#096650;vertical-align:middle}
+</style><main><small>FRONTEND &nbsp; / &nbsp; SOFTWARE DEVELOPER</small><h1>React interview lab</h1>
+<aside><b>45-minute rehearsal</b> · Spend 10 minutes answering aloud, 10 reviewing bugs, 20 coding and 5 explaining trade-offs. For each fix, name the symptom, the cause and a regression test.</aside>
+<nav id=tabs></nav><select id=picker aria-label="Choose exercise"></select> <progress id=progress max=25></progress> <span id=score></span>
+<article id=card></article><footer><button id=prev>← Previous</button><button id=next>Next →</button><button id=weak>Next unfinished</button></footer>
+<aside>Original exercises for software developers. The editor runs JSX locally with React 19. Run only your own practice code. Progress and drafts depend on browser storage.<p>React references · <a href="https://react.dev/reference/react/useState">State</a> · <a href="https://react.dev/reference/react/useEffect">Effects</a> · <a href="https://react.dev/reference/react/StrictMode">Strict Mode</a> · <a href="https://react.dev/reference/react/useMemo">Memoization</a></p></aside></main>
+<script>
+const data=DATASET,$=id=>document.getElementById(id),groups=[...new Set(data.map(d=>d.group))];let i=0,store={};try{store=JSON.parse(localStorage.reactLab||'{}')}catch{}
+function save(){try{localStorage.reactLab=JSON.stringify(store)}catch{}}
+function count(){$('score').textContent=($('progress').value=data.filter((_,n)=>store[n]).length)+' / '+data.length}
+function draw(n){
+i=(n+data.length)%data.length;const d=data[i],live=!!d.test;
+$('tabs').innerHTML=groups.map((g,k)=>'<button class="'+(d.group===g?'on':'')+'" onclick="draw(data.findIndex(x=>x.group===groups['+k+']))">'+g+'</button>').join('');
+$('picker').innerHTML=data.map((x,j)=>'<option value="'+j+'">'+(j+1)+' · '+x.title+'</option>').join('');$('picker').value=i;
+$('card').innerHTML='<small>'+d.group.toUpperCase()+' / '+(i+1)+'</small><h2>'+d.title+'</h2><p>'+d.q+'</p>'+(live?'<textarea aria-label="JSX editor" spellcheck=false id=editor></textarea><nav><button class=on id=run>Run JSX</button><button id=reset>Reset starter</button></nav><iframe title="Result" sandbox="allow-scripts allow-forms" id=result></iframe><p><b>Manual checks</b> · '+d.test+'</p>':d.code?'<pre id=snippet></pre>':'')+'<details><summary>'+(live?'Reveal solution':'Check your answer')+'</summary><p id=answer></p>'+(d.fix?'<pre id=fix></pre>':'')+(live?'<button id=tryfix>Run reference solution</button>':'')+'</details><p><label><input type=checkbox id=done> I can explain this without notes</label></p>';
+$('answer').textContent=d.a;if(d.fix)$('fix').textContent=d.fix;if(!live&&d.code)$('snippet').textContent=d.code;
+$('done').checked=!!store[i];$('done').onchange=e=>{store[i]=e.target.checked;save();count()};count();
+if(live){const e=$('editor');e.value=store['draft'+i]??d.code;e.oninput=()=>{store['draft'+i]=e.value;save()};$('run').onclick=()=>run(e.value);$('reset').onclick=()=>{e.value=d.code;e.oninput();run(e.value)};$('tryfix').onclick=()=>{run(d.fix);$('result').scrollIntoView({block:'center'})};run(e.value)}
+}
+function run(code){
+$('result').srcdoc=`<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content=" form-action 'none'; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' data:; style-src 'unsafe-inline'"><style>body,input,button{font:16px system-ui;padding:6px}button{margin:4px}body{white-space:pre-wrap}</style><div id="root"></div><script src="data:text/javascript;base64,REACTDATA"><\/script><script src="data:text/javascript;base64,BABELDATA"><\/script><script>
+function fail(e){document.body.textContent=String(e)}
+onerror=m=>fail(m);onunhandledrejection=e=>fail(e.reason);
+try{const {useState,useEffect,useRef,useMemo,useCallback}=React;
+eval(Babel.transform(${JSON.stringify(code).replaceAll('<','\\u003c')}+'\\ncreateRoot(document.getElementById("root")).render(<App/>);',{presets:['react']}).code)}catch(e){fail(e)}
+<\/script>`}
+$('picker').onchange=e=>draw(+e.target.value);$('next').onclick=()=>draw(i+1);$('prev').onclick=()=>draw(i-1);$('weak').onclick=()=>{for(let j=1;j<=data.length;j++)if(!store[(i+j)%data.length])return draw(i+j)};draw(0)
+</script>
